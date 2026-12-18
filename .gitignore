@@ -1,0 +1,6 @@
+audio/
+t/
+film/node_modules/
+film/.hyperframes/
+*.pyc
+__pycache__/

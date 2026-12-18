@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1350"/>
+<title>Every frame is code</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0E1116}
+#root{position:relative;width:100%;height:100%;overflow:hidden;font-family:Inter,sans-serif}
+.scene{position:absolute;inset:0}
+#s1{background:#0E1116}
+#dot{position:absolute;left:500px;top:760px;width:80px;height:80px;border-radius:50%;background:#FFC72C}
+#s1t{position:absolute;left:0;right:0;top:440px;text-align:center;color:#F2EDE4;font-weight:700;font-size:92px;letter-spacing:-2px}
+#s1t span{display:inline-block;opacity:0;margin:0 12px}
+#s2{background:#FFC72C;opacity:0}
+#word{position:absolute;left:0;right:0;top:460px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:250px;color:#0E1116;letter-spacing:-6px;line-height:1}
+#word span{display:inline-block;opacity:0}
+#q{position:absolute;left:0;right:0;top:760px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:230px;color:#0E1116}
+#q span{display:inline-block;transform-origin:50% 70%}
+#s3{background:#0E1116;opacity:0}
+#grid{position:absolute;left:150px;top:260px;width:780px;height:960px}
+.gd{position:absolute;width:36px;height:36px;border-radius:50%;background:#FFC72C}
+#s3t{position:absolute;left:0;right:0;top:120px;text-align:center;color:#F2EDE4;font-weight:700;font-size:72px;opacity:0}
+#s4{background:#0E1116;opacity:0}
+#s4t{position:absolute;left:0;right:0;top:150px;text-align:center;color:#F2EDE4;font-weight:700;font-size:84px;opacity:0}
+#graph{position:absolute;left:140px;top:330px}
+#ball{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px}#ballin{width:56px;height:56px;border-radius:50%;background:#FFC72C}
+#flash{position:absolute;inset:0;background:#FFC72C;opacity:0}
+#s5{background:#F2EDE4}
+#big{position:absolute;left:110px;top:330px;font-weight:900;font-size:190px;line-height:.95;letter-spacing:-7px;color:#0E1116}
+#big span{display:inline-block;opacity:0}
+#dot2{display:inline-block;width:58px;height:58px;border-radius:50%;background:#FFC72C;margin-left:10px;opacity:0}
+#foot{position:absolute;left:116px;bottom:150px;font-family:'JetBrains Mono',monospace;font-size:34px;color:#0E1116;opacity:0}
+#foot b{color:#B08000}
+</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1080" data-height="1350">
+  <div id="s1" class="scene">
+    <div id="s1t"><span>It</span><span>starts</span><br><span>with</span><span>one</span><span>dot.</span></div>
+    <div id="dot"></div>
+  </div>
+  <div id="s2" class="scene">
+    <div id="word"><span>T</span><span>R</span><span>U</span><span>S</span><span>T</span></div>
+    <div id="q"><span>?</span></div>
+  </div>
+  <div id="s3" class="scene"><div id="s3t">Then it multiplies.</div><div id="grid"></div></div>
+  <div id="s4" class="scene">
+    <div id="s4t">Give it timing.</div>
+    <svg id="graph" width="800" height="800" viewBox="0 0 800 800">
+      <line x1="0" y1="800" x2="800" y2="800" stroke="#F2EDE4" stroke-opacity=".25" stroke-width="4"/>
+      <line x1="0" y1="0" x2="0" y2="800" stroke="#F2EDE4" stroke-opacity=".25" stroke-width="4"/>
+      <path id="curve" d="M0,800 C360,800 440,0 800,0" fill="none" stroke="#FFC72C" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <div id="ball"><div id="ballin"></div></div>
+    <div id="flash"></div>
+  </div>
+  <div id="s5" class="scene">
+    <div id="big"><span>Every</span><br><span>frame</span> <span>is</span><br><span>code</span><span id="dot2"></span></div>
+    <div id="foot">motion by <b>Claude</b></div>
+  </div>
+</div>
+<script>
+// dot grid for scene 3: 9 columns x 11 rows (positions are fixed, no randomness)
+const grid=document.getElementById('grid');
+for(let r=0;r<11;r++){for(let c=0;c<9;c++){const d=document.createElement('div');d.className='gd row'+r;d.style.left=(c*93)+'px';d.style.top=(r*88)+'px';grid.appendChild(d);}}
+const curve=document.getElementById('curve');const L=curve.getTotalLength();
+curve.style.strokeDasharray=L;curve.style.strokeDashoffset=L;
+const ball=document.getElementById('ball');const prog={p:0};
+function placeBall(){const pt=curve.getPointAtLength(prog.p*L);ball.style.transform='translate('+(140+pt.x)+'px,'+(330+pt.y)+'px)';}
+placeBall();
+
+const tl=gsap.timeline({paused:true});
+// Every line marked "sfx:" is read by score.py. "@end" = the sound lands where the motion ends.
+tl.set("#s5",{yPercent:100},0);
+// Scene 1: one dot
+tl.fromTo('#dot',{y:-900},{y:0,duration:0.45,ease:'power2.in'},0.2); // sfx:thud@end
+tl.to('#dot',{y:-240,duration:0.28,ease:'power2.out'},0.65);
+tl.to('#dot',{y:0,duration:0.28,ease:'power2.in'},0.93); // sfx:thud_soft@end
+tl.to('#dot',{y:-90,duration:0.17,ease:'power2.out'},1.21);
+tl.to('#dot',{y:0,duration:0.17,ease:'power2.in'},1.38); // sfx:tap@end
+tl.fromTo('#s1t span:nth-child(1)',{opacity:0,y:30},{opacity:1,y:0,duration:0.22,ease:'power3.out'},1.70); // sfx:tick
+tl.fromTo('#s1t span:nth-child(2)',{opacity:0,y:30},{opacity:1,y:0,duration:0.22,ease:'power3.out'},1.86); // sfx:tick
+tl.fromTo('#s1t span:nth-child(4)',{opacity:0,y:30},{opacity:1,y:0,duration:0.22,ease:'power3.out'},2.06); // sfx:tick
+tl.fromTo('#s1t span:nth-child(5)',{opacity:0,y:30},{opacity:1,y:0,duration:0.22,ease:'power3.out'},2.22); // sfx:tick
+tl.fromTo('#s1t span:nth-child(6)',{opacity:0,y:30},{opacity:1,y:0,duration:0.22,ease:'power3.out'},2.38); // sfx:tick
+tl.to('#s1t',{opacity:0,duration:0.3},2.75);
+tl.to('#dot',{scale:32,duration:0.5,ease:'expo.in'},2.75); // sfx:whoosh
+// Scene 2: TRUST?
+tl.set('#s2',{opacity:1},3.25); // sfx:boom
+tl.fromTo('#word span:nth-child(1)',{opacity:0,y:-260,scale:1.7},{opacity:1,y:0,scale:1,duration:0.18,ease:'power4.in'},3.45); // sfx:hit@end
+tl.fromTo('#word span:nth-child(2)',{opacity:0,y:-260,scale:1.7},{opacity:1,y:0,scale:1,duration:0.18,ease:'power4.in'},3.62); // sfx:hit@end
+tl.fromTo('#word span:nth-child(3)',{opacity:0,y:-260,scale:1.7},{opacity:1,y:0,scale:1,duration:0.18,ease:'power4.in'},3.79); // sfx:hit@end
+tl.fromTo('#word span:nth-child(4)',{opacity:0,y:-260,scale:1.7},{opacity:1,y:0,scale:1,duration:0.18,ease:'power4.in'},3.96); // sfx:hit@end
+tl.fromTo('#word span:nth-child(5)',{opacity:0,y:-260,scale:1.7},{opacity:1,y:0,scale:1,duration:0.18,ease:'power4.in'},4.13); // sfx:hit_big@end
+tl.fromTo('#word',{x:0},{x:14,duration:0.05,yoyo:true,repeat:3,ease:'none'},4.31);
+tl.fromTo('#q span',{scale:0,rotation:-25},{scale:1,rotation:0,duration:0.4,ease:'back.out(3)'},4.75); // sfx:pop
+tl.to('#q span',{rotation:12,duration:0.25,yoyo:true,repeat:1,ease:'sine.inOut'},5.15);
+// Scene 3: it multiplies
+tl.set('#s3',{opacity:1},5.65);
+tl.fromTo('#s2',{yPercent:0},{yPercent:-100,duration:0.45,ease:'power3.inOut'},5.6); // sfx:swish
+tl.set('#s1',{opacity:0},5.65);
+tl.from('.gd',{scale:0,duration:0.25,ease:'back.out(2)',stagger:{each:0.08,grid:[11,9],axis:'y'}},5.9); // sfx:tick_row*11@0.08
+tl.to('#s3t',{opacity:1,duration:0.3},6.0);
+tl.to('.gd',{y:-34,duration:0.3,ease:'sine.inOut',yoyo:true,repeat:1,stagger:{each:0.012,grid:[11,9],from:'center'}},7.3); // sfx:shimmer
+tl.to('#s3t',{opacity:0,duration:0.25},8.5);
+tl.to('.gd',{x:(i)=>372-(i%9)*93,y:(i)=>440-Math.floor(i/9)*88,scale:0.4,duration:0.5,ease:'expo.in'},8.6); // sfx:suck
+tl.set('#s4',{opacity:1},9.1); // sfx:thud
+// Scene 4: give it timing
+tl.to('#s4t',{opacity:1,duration:0.3},9.25); // sfx:tick
+tl.to(curve,{strokeDashoffset:0,duration:1.4,ease:'power2.inOut'},9.4); // sfx:riser
+tl.to(prog,{p:1,duration:1.4,ease:'power2.inOut',onUpdate:placeBall},9.4); // sfx:ding@end
+tl.fromTo('#flash',{opacity:0.7},{opacity:0,duration:0.45,immediateRender:false},10.8);
+tl.fromTo("#ballin",{scale:1},{scale:1.8,duration:0.2,yoyo:true,repeat:1,ease:'power2.out'},10.8);
+// Scene 5: every frame is code
+tl.fromTo('#s5',{yPercent:100},{yPercent:0,duration:0.5,ease:'power3.out'},11.6); // sfx:swish
+tl.fromTo('#big span:nth-child(1)',{opacity:0,y:70},{opacity:1,y:0,duration:0.16,ease:'power4.out'},12.2); // sfx:knock
+tl.fromTo('#big span:nth-child(3)',{opacity:0,y:70},{opacity:1,y:0,duration:0.16,ease:'power4.out'},12.45); // sfx:knock
+tl.fromTo('#big span:nth-child(4)',{opacity:0,y:70},{opacity:1,y:0,duration:0.16,ease:'power4.out'},12.7); // sfx:knock
+tl.fromTo('#big span:nth-child(6)',{opacity:0,y:70},{opacity:1,y:0,duration:0.16,ease:'power4.out'},12.95); // sfx:knock_low
+tl.fromTo('#dot2',{opacity:1,y:-700},{opacity:1,y:0,duration:0.38,ease:'power2.in',immediateRender:false},13.4); // sfx:chime@end
+tl.fromTo('#dot2',{scaleY:1},{scaleY:0.7,duration:0.08,yoyo:true,repeat:1},13.78);
+tl.to('#foot',{opacity:1,duration:0.4},14.4); // sfx:click
+tl.fromTo('#dot2',{scale:1},{scale:1.5,duration:0.18,yoyo:true,repeat:1,ease:'power2.out'},16.0); // sfx:pop
+tl.to('#big',{scale:1.02,duration:3,ease:'none'},14.0);
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+</script></body></html>
