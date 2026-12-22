@@ -1,5 +1,7 @@
 # The SCORE pack: Claude scored its own video
 
+![A scene from the film: one dot becomes a grid, then draws a curve](demo.webp)
+
 A silent motion film made in code, and a Python file that gives it a soundtrack. There are no samples and no sound files. `score.py` reads the film's own source code, finds the exact second of every motion, and synthesises a sound for it.
 
 The film has 42 sounds in 19 kinds (thud, whoosh, hit, riser, chime and more), plus a quiet chord pad. All of it is numpy maths.
